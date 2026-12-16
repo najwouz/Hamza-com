@@ -4,8 +4,10 @@ installer_eer_logique.py : Focus EER, retour à l'ancienne logique des EER activ
 
   • Carte « EER activées » (et taux d'activation) : reprise depuis le fichier des EER brutes
     (perf_strat / feuille EER, colonne « Production Clients En Nombre Actives »).
-  • Tableau « Tendance des EER » et courbe d'évolution d'activation : INCHANGÉS,
-    ils continuent de lire le fichier des EER activées.
+  • Tableau « Tendance des EER » : les colonnes des mois continuent de lire le fichier des EER activées ;
+    la colonne « Total » des EER activées N et N-1 est reprise des feuilles EER / EER N-1
+    (cumul jusqu'au mois affiché) et le % d'évolution du total est recalculé.
+  • Courbe d'évolution d'activation : inchangée (fichier des EER activées).
   • Graphes « EER activées par segment » : tout le volume est affiché ; les lignes sans segment
     sont regroupées dans « AUTRES SEGMENTS » (le total des graphes = la carte EER activées).
 
@@ -28,8 +30,8 @@ import zlib
 RACINE = os.path.dirname(os.path.abspath(__file__))
 SAUVEGARDE = os.path.join(RACINE, "_sauvegarde_eer_logique")
 MANIFESTE = os.path.join(SAUVEGARDE, "manifeste.json")
-EMPREINTE = "94e4e9ef85bacf2293f3672c4d5be8a846fbf73c409c84b4d380ed0b15fb9f2b"
-_PAYLOAD = {"bloc": "eNqdVs1u4zYQvvsppsqhEmBrc3bjAEbqXSyQOIvYu5cgEGhp5BCVSJak3BhB9hV672mPDfoCBXpbv0lfoK/QISnb8U/aooItkkNyvvkfncD5+TlcXF99GE4mvdHopnczenc5mkDMhbGsqlBnSP9KzvmPDaZqmUCvBwJBMQO1LHjJUcPqC1QMasZFp8ASslzWtG/8VY3zCk2c5RVRMOl3gJ4oit7KvDFAkBBIPciZtghff/NEllu+WD2jga9/QB80Ks0NQoGq4cahldhwko8ogctMN5amsUJdZsZqZuGN20i6nj1ALisphAf4oGXREIAUcFFxFJZYCBjLeqYRhg454MZM5LRNl1oDJPBdK6xlswpZ47hNURR0cCsK3URLeI2eEfFbrwrzaH3gIr9nYr56JlH3VdjovIWZa6bunTD7VlFMg8F5TcIHC1nZWCBmC1k1NQIaC6wseX6/eu4SnWzG54IGw4RZ32wtYyQxIT9p2SjPvHBnCHL4cXpDwTAZvbsajacTAkrJc/4Wr5XUlsQg3Q3QL1OF38ik5nNOJhtA6/N0jtaHglkKS8pgYFAC0Zm1Ol5f6UK0CZ0QNlEX3rJqEzbu0WgbLQLUp/ffk3gDeIzoYDQejv1wPR758ePlpRt7fvFmGI6490m7Oo2eOp6RC9p9IWODVdmFQg/G0olWaKXaaZO3EzZH8nu7qJnO7zcLyU07NegSI2zs6GGciVrVt2iFbrHcy2M1+QYpDBusMLRo7rVFa8dkg2f1cgvulS4J38F6//h4jqNt9jgDUchF/1OoZAeLci+j2F0DZm0uxgXpfOtJF9eX2fBi+v7TaELA/yVBo+4OxD8+xxjiAcO7XaEpQslGVG2c50BqWqVYK7t087VG7Xb/QJYQp87NO1sL53RVpFZmgvJU85yMcNtyu+sCai21GUS5RJ1jlKQllQjB4tNd2YjtbeTC1VcEdMIT47KSzMaL1DR1nBx6gLL+XzxAmZ6R08kDl3yGrjZN2hoTQqElr5536Id2W6ORdYS0r1jIxX+rO529W2sakdLM2KWipLA6Senl/lzFYd4oCtI4OcrOpD/do8b4s0m54SIOFSIhwfdKWXTkPjnDVa1F6gvhbBmbJFjy4ChrbEjfYHB/M1VSxYcwiTPHAZnaQMBLuSjwAZBqHJymp68K5cfbsPpmAKd3qaHymy1Y1VBzZSanHsTFfBCq5ZFgVMTk9jFqC3/Uhx/IKHQdG02LoMdD8gQlxTZtPbyQ0GJt4uTugCkpFgzRP5qIhJky8pUo4pe4B7Z4KUfg93RMAYp34kifCNxlcbZm6MKe6JsL+JCjorD0g0t3ak17sUdfEsLGZfTnL1/++v1n2H6IxHr1q+s6CbXTR3x6ESMvktnT9ptFute3SKipbkKje60L0pmDxtjpHPt2GqG+4g9cJJ0TODs7O/K91vkbden/RQ=="}
+EMPREINTE = "f2b48e41d2cce01b427cda58f6073c7e220c188aaf7a4a14bd87317782e190ed"
+_PAYLOAD = {"bloc": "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"}
 BLOC = zlib.decompress(base64.b64decode(_PAYLOAD["bloc"])).decode("utf-8")
 MOTIF = re.compile(r"\r?\n*# >>> COMPASS-EER-REGLES.*?# <<< COMPASS-EER-REGLES[^\n]*\r?\n?", re.S)
 CANDIDATS = ["dashboards/dashboard_eer.py", "dashboard_eer.py", "dashboards/eer.py"]
@@ -135,7 +137,7 @@ def installer():
     print("Installation terminée :")
     print(f"  - {r} : règles Focus EER ajoutées à la fin du fichier")
     print("      carte EER activées  -> fichier des EER brutes (Production Clients En Nombre Actives)")
-    print("      tendance des EER    -> inchangée (fichier des EER activées)")
+    print("      tendance des EER    -> mois : fichier des EER activées ; Total : feuilles EER / EER N-1")
     print("      EER par segment     -> tout le volume, lignes sans segment = AUTRES SEGMENTS")
     print(f"\nSauvegarde : {rel(SAUVEGARDE)}/   (py installer_eer_logique.py --annuler pour défaire)")
     print("Relance Flask, puis Ctrl+F5. Version légère : relance py generer_compass_leger.py.")
